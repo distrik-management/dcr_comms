@@ -257,6 +257,32 @@ table{font-size:13px}th,td{padding:6px 4px}
 .welcome ol{margin:0;padding-left:20px;display:grid;gap:6px}
 @media(max-width:900px){.conn{display:none}}
 @media(max-width:600px){.setrow{grid-template-columns:minmax(0,1fr)}}
+.bell{margin-left:auto;position:relative;width:40px;height:40px;border-radius:10px;border:0;background:#ffffff14;color:var(--side-ink);cursor:pointer;display:grid;place-items:center;flex:none}
+.bell:hover{background:#ffffff26}
+.bell svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
+.bell em{position:absolute;top:-5px;right:-5px;background:#e5594d;color:#fff;font:700 12px/18px Inter,sans-serif;min-width:20px;height:20px;border-radius:10px;padding:0 5px;font-style:normal;border:2px solid var(--side);text-align:center}
+.bell em[hidden]{display:none}
+.np{position:fixed;top:12px;left:248px;width:min(410px,calc(100vw - 24px));max-height:calc(100svh - 24px);overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 48px #0005;z-index:55;padding:16px}
+.np[hidden]{display:none}
+.nl{display:grid;gap:2px;margin-bottom:10px}
+.ni{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;text-align:left;border:0;background:none;padding:10px 8px;border-radius:8px;cursor:pointer;font-size:14px;line-height:1.4}
+.ni:hover{background:var(--panel)}
+.ni .dot{margin-top:6px;opacity:.35}
+.ni.u{background:color-mix(in srgb,var(--acc) 7%,var(--card))}
+.ni.u .dot{opacity:1}
+.ni.u span{font-weight:600}
+.ni small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.chip input{width:16px;height:16px}
+.wk .wkt{font-size:clamp(26px,3vw,34px);line-height:1.1;margin:6px 0 4px;text-wrap:balance}
+.wk p,.wk li{max-width:72ch}
+.wkh{font-family:var(--disp);font-weight:800;font-stretch:85%;font-size:19px;margin:22px 0 8px;padding-top:14px;border-top:1px solid var(--line)}
+.wkl{margin:0;padding-left:22px;display:grid;gap:6px}
+.wkd{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.wkd li{display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr);gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}
+.wkd li b{white-space:nowrap;color:var(--acc)}
+.wkread{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+@media(max-width:900px){.np{left:auto;right:12px;top:66px}.bell{margin-left:0}}
+@media(max-width:600px){.wkd li{grid-template-columns:minmax(0,1fr);gap:0}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <!-- Firebase (compat). Di halaman preview Claude skrip ini diblokir, sehingga aplikasi otomatis berjalan dalam mode demo. -->
@@ -277,7 +303,7 @@ table{font-size:13px}th,td{padding:6px 4px}
 </div>
 <div class="app">
   <aside class="side">
-    <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><ellipse cx="15" cy="15" rx="10" ry="13" fill="#b3261e" transform="rotate(30 15 15)"/><path d="M9 6c6 4 6 14 12 18" stroke="#22150f" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg><div><b>DCR</b><small>Comms</small></div></div>
+    <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><ellipse cx="15" cy="15" rx="10" ry="13" fill="#b3261e" transform="rotate(30 15 15)"/><path d="M9 6c6 4 6 14 12 18" stroke="#22150f" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg><div><b>DCR</b><small>Comms</small></div><button type="button" class="bell" id="bell" data-act="bell" aria-label="Notifikasi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><em id="bellN" hidden></em></button></div>
     <nav class="nav" id="nav"></nav>
     <div class="conn" id="conn"></div>
     <div class="ufoot"><span id="uav"></span><div class="uinfo" id="uinfo"></div><button type="button" data-act="logout">Ganti role</button></div>
@@ -285,6 +311,7 @@ table{font-size:13px}th,td{padding:6px 4px}
   <main class="main" id="main"></main>
 </div>
 <div class="ov" id="ov" hidden><div class="mbox" id="mbox" role="dialog" aria-modal="true"></div></div>
+<div class="np" id="np" hidden role="dialog" aria-label="Notifikasi"></div>
 <div class="toast" id="toast" role="status"></div>
 <script>
 {
@@ -338,16 +365,16 @@ const PLAT={ig:{n:'Instagram',imp:'Impressions'},tt:{n:'TikTok',imp:'Video views
 const PAL=['#b3261e','#7a4a2b','#2f6f8f','#2e7a4c','#7d4f93','#a66200','#1f6b6b','#9c3d63','#4a5a8c','#6b6b2a'];
 const DEF_CATS=['Content production','KOL','Ads','Event & activation','Print & collateral','Partnership','Tools & subscription','Lainnya'];
 const DEF_PINS={admin:'1111',team:'2222',viewer:'3333'};
-const ROLES={admin:{n:'Head of Marketing',d:'Semua akses, approve budget, kelola tim & pengaturan'},team:{n:'Tim Marketing',d:'Kelola task, konten, meeting, issue, report, request dana'},viewer:{n:'Management',d:'Lihat semua dashboard & report (read-only)'}};
-const COLS=['members','projects','tasks','feed','issues','meetings','kol','exp','req','log','links','top'];
+const ROLES={admin:{n:'Head of Operation',d:'Semua akses, update Weekly Comms, approve budget, kelola tim & pengaturan'},team:{n:'Brand Keeper & Marketing',d:'Kelola task, konten, meeting, issue, report, request dana'},viewer:{n:'Operation',d:'Lihat Weekly Comms, dashboard & report (read-only)'}};
+const COLS=['members','projects','tasks','feed','issues','meetings','kol','exp','req','log','links','top','weekly','notif'];
 
 /* ================= DATA ================= */
-const blank=()=>({members:[],projects:[],tasks:[],feed:[],issues:[],meetings:[],kol:[],exp:[],req:[],log:[],links:[],top:[],
+const blank=()=>({members:[],projects:[],tasks:[],feed:[],issues:[],meetings:[],kol:[],exp:[],req:[],log:[],links:[],top:[],weekly:[],notif:[],seen:{},wread:{},
 settings:{pins:{...DEF_PINS},driveUrl:''},budget:{period:'Q4 2026 (Okt – Des)',plan:Object.fromEntries(DEF_CATS.map(c=>[c,0]))},sosmed:{ig:{},tt:{},th:{}},aud:{}});
 
 function demo(){
 const o=blank();
-o.members=[['raka','Raka','Head of Marketing','#b3261e'],['nadia','Nadia','Content Lead','#7a4a2b'],['dimas','Dimas','Graphic Designer','#2f6f8f'],['sekar','Sekar','Social Media','#2e7a4c'],['bayu','Bayu','Videographer','#7d4f93'],['tari','Tari','Event & Community','#a66200']].map(m=>({id:m[0],n:m[1],r:m[2],c:m[3],on:true}));
+o.members=[['raka','Raka','Head of Operation','#b3261e'],['nadia','Nadia','Content Lead','#7a4a2b'],['dimas','Dimas','Graphic Designer','#2f6f8f'],['sekar','Sekar','Social Media','#2e7a4c'],['bayu','Bayu','Videographer','#7d4f93'],['tari','Tari','Event & Community','#a66200']].map(m=>({id:m[0],n:m[1],r:m[2],c:m[3],on:true}));
 o.projects=[
 {id:'p1',name:'Holiday Blend Launch',cat:'cl',owner:'raka',start:'2026-11-02',end:'2026-12-15',status:'In progress',ms:'Teaser pertama tayang',msd:'2026-11-25'},
 {id:'p2',name:'Feed Refresh Q4',cat:'cs',owner:'nadia',start:'2026-10-20',end:'2026-11-30',status:'In progress',ms:'Grid baru live',msd:'2026-11-30'},
@@ -411,6 +438,24 @@ o.aud={ig:{age:[['18–24',34],['25–34',41],['35–44',15],['45+',10]],city:[[
 tt:{age:[['18–24',52],['25–34',33],['35–44',10],['45+',5]],city:[['Jakarta',39],['Bekasi',13],['Tangerang',12],['Bogor',8],['Bandung',7]],g:[61,39],upd:'2026-11-25'},
 th:{age:[['18–24',29],['25–34',45],['35–44',18],['45+',8]],city:[['Jakarta',51],['Tangerang Selatan',12],['Depok',8],['Bekasi',7],['Bandung',6]],g:[54,46],upd:'2026-11-25'}};
 o.links=[['Holiday-Blend_kemasan_v3.pdf','Brief & deck','dimas','2026-11-22'],['Teaser-15s_draft2.mp4','Video & reels','bayu','2026-11-22'],['Grid-Nov_caption.docx','Template feed','nadia','2026-11-21'],['Brief_Collab-Local-Roaster.pdf','Brief & deck','raka','2026-11-20'],['Foto menu batch November','Foto produk','bayu','2026-11-15'],['Kontrak_Kopi-Kala.pdf','Kontrak KOL','raka','2026-11-14'],['Poster_Cupping-Vol4.png','Brief & deck','dimas','2026-11-19'],['DCR Brand Guideline 2026','Brand assets','dimas','2026-10-02']].map((l,i)=>({id:'l'+i,name:l[0],folder:l[1],by:l[2],date:l[3],url:''}));
+const H=36e5,now=Date.now();
+o.weekly=[
+{id:'w48',wk:'2026-11-23',title:'Minggu persiapan Holiday Blend & Cupping Vol. 4',status:'Published',by:'raka',ts:now-3*24*H,
+ann:'Holiday Blend resmi reveal Senin, 30 November. Sampai reveal, mohon tidak menyebut harga atau nama blend di story pribadi maupun ke pelanggan.\n\nMulai minggu ini, semua request dana di atas Rp 2 jt wajib menyertakan link penawaran di kolom catatan.',
+focus:'Final kemasan Holiday Blend dikirim ke percetakan paling lambat Rabu\nTeaser 2 tayang Minggu 29 Nov, reveal Senin 30 Nov\nRegistrasi Cupping Vol. 4 dibuka, target 40 peserta\nTutup 2 issue High: grinder Kemang & info preorder',
+dates:'Jum 27 Nov · Deadline brief collab local roaster\nSab 28 Nov · Registrasi cupping dibuka\nMin 29 Nov · Teaser 2 tayang\nSen 30 Nov · Holiday Blend reveal\nSen 1 Des · Weekly sync 10.00',
+notes:'Terima kasih tim untuk recap Halloween: penjualan cold brew naik 18% dari target.'},
+{id:'w47',wk:'2026-11-16',title:'Recap Halloween & kickoff Q4 akhir',status:'Published',by:'raka',ts:now-10*24*H,
+ann:'Promo Halloween ditutup dengan hasil di atas target. Fokus Q4 sekarang pindah ke Holiday Blend dan event komunitas.',
+focus:'Moodboard & copy Holiday Blend final\nBooking venue cupping\nAudit feed lama untuk Feed Refresh',
+dates:'Rab 18 Nov · Partnership call local roaster\nKam 20 Nov · Brief teaser Holiday Blend',notes:''}];
+o.wread={w48:{nadia:now-2*24*H,dimas:now-2*24*H,tari:now-30*H}};
+o.notif=[
+{id:'n1',ts:now-50*60000,t:'Request dana baru: KOL Ayu Pratiwi · Rp 3.500.000 · Sekar',link:'budget',to:{r:['admin']},lvl:'hi',fm:'sekar'},
+{id:'n2',ts:now-5*H,t:'Task baru untuk Anda: Jadwalkan teaser di IG & TikTok (Holiday Blend Launch)',link:'workspace',to:{m:['sekar']},lvl:'n',fm:'raka'},
+{id:'n3',ts:now-26*H,t:'Issue High: Grinder outlet Kemang sering macet saat jam ramai',link:'issues',to:{r:['admin','viewer']},lvl:'hi',fm:'tari'},
+{id:'n4',ts:now-3*24*H,t:'Weekly Comms baru: Minggu persiapan Holiday Blend & Cupping Vol. 4',link:'weekly',to:{r:['admin','team','viewer']},lvl:'hi',fm:'raka'}];
+o.seen={raka:now-2*H};
 return o}
 
 let S=LIVE?blank():demo();
@@ -425,6 +470,8 @@ COLS.forEach(c=>o[c].forEach(r=>put(c+'/'+r.id,r)));
 put('settings',o.settings);put('budget',o.budget);
 for(const p in o.sosmed)for(const m in o.sosmed[p])put(`sosmed/${p}/${m}`,o.sosmed[p][m]);
 for(const p in o.aud)put('aud/'+p,o.aud[p]);
+for(const k in o.seen)put('seen/'+k,o.seen[k]);
+for(const w in o.wread)for(const k in o.wread[w])put(`wread/${w}/${k}`,o.wread[w][k]);
 return out}
 function fromDB(v){const b=blank(),o={};
 COLS.forEach(c=>o[c]=toArr(v[c]).filter(r=>r&&r.id));
@@ -433,7 +480,8 @@ o.members.forEach(m=>{m.on=m.on!==false});
 o.settings={...b.settings,...(v.settings||{}),pins:{...DEF_PINS,...((v.settings||{}).pins||{})}};
 o.budget={period:(v.budget||{}).period||b.budget.period,plan:(v.budget||{}).plan||b.budget.plan};
 o.sosmed={ig:{},tt:{},th:{},...(v.sosmed||{})};
-o.aud=v.aud||{};
+o.aud=v.aud||{};o.seen=v.seen||{};o.wread=v.wread||{};
+o.notif.forEach(n=>{n.to=n.to||{}});
 return o}
 const same=(a,b)=>{const ka=Object.keys(a);return ka.length===Object.keys(b).length&&ka.every(k=>a[k]===b[k])};
 let fbRef=null,snap=null,ready=!LIVE,online=false,saveMsg='';
@@ -455,7 +503,7 @@ let role=null,meId='';
 const can=a=>a==='admin'?role==='admin':a==='edit'?(role==='admin'||role==='team'):true;
 const dis=()=>can('edit')?'':' disabled';
 const me=()=>meId&&S.members.some(m=>m.id===meId)?meId:'';
-const U={fm:null,tp:'all',cal:[+TISO.slice(0,4),+TISO.slice(5,7)-1],cf:{t:1,m:1,f:1},ctab:'feed',mSel:'',is:'all',ia:'all',plat:'ig',sm:CUR,km:CUR,dq:'',df:'all'};
+const U={wSel:'',fm:null,tp:'all',cal:[+TISO.slice(0,4),+TISO.slice(5,7)-1],cf:{t:1,m:1,f:1},ctab:'feed',mSel:'',is:'all',ia:'all',plat:'ig',sm:CUR,km:CUR,dq:'',df:'all'};
 const MA=()=>S.members.filter(m=>m.on);
 const mm=id=>S.members.find(x=>x.id===id)||{n:'—',c:'#8a7d74',r:'',on:true};
 const byId=(c,id)=>S[c].find(x=>x.id===id);
@@ -474,12 +522,12 @@ const prog=p=>{if(p.status==='Done')return 1;const t=ptasks(p.id);return t.lengt
 const expd=p=>Math.min(1,Math.max(0,dd(p.start,TISO)/Math.max(1,dd(p.start,p.end))));
 const health=p=>{if(p.status==='Done')return['Selesai','ok'];if(p.status==='On hold')return['On hold','n'];const pr=prog(p),e=expd(p);if(TISO>p.end)return['Lewat deadline','bad'];if(pr>=e-.1)return['On track','ok'];if(pr>=e-.25)return['Perlu perhatian','risk'];return['Tertinggal','bad']};
 const monthNav=(act,m,minM)=>`<div class="acts"><button class="btn sm" data-act="${act}" data-id="-1"${m<=minM?' disabled':''} aria-label="Bulan sebelumnya">‹</button><b style="align-self:center;min-width:9em;text-align:center">${mLab(m)}</b><button class="btn sm" data-act="${act}" data-id="1"${m>=CUR?' disabled':''} aria-label="Bulan berikutnya">›</button></div>`;
-const I={team:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',time:'<path d="M3 6h10M7 12h12M5 18h8"/>',img:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>',meet:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M16 5a3 3 0 0 1 0 6M21 20c0-2-1.5-4-4-4.6"/>',warn:'<path d="M12 3 2 20h20Z"/><path d="M12 10v4M12 17v.5"/>',fold:'<path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',star:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/>',wallet:'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/>'};
+const I={news:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/>',team:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',time:'<path d="M3 6h10M7 12h12M5 18h8"/>',img:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>',meet:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M16 5a3 3 0 0 1 0 6M21 20c0-2-1.5-4-4-4.6"/>',warn:'<path d="M12 3 2 20h20Z"/><path d="M12 10v4M12 17v.5"/>',fold:'<path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',star:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/>',wallet:'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/>'};
 const FI={Reel:'<path d="M8 5v14l11-7z"/>',Carousel:'<path d="M7 3h11a3 3 0 0 1 3 3v11h-2V5H7Z"/><rect x="3" y="7" width="14" height="14" rx="2"/>',Single:'<rect x="4" y="4" width="16" height="16" rx="2"/>'};
 
 /* ================= HALAMAN ================= */
 const PG={
-workspace:{t:'Workspace',i:'grid',f:pgWork},timeline:{t:'Timeline',i:'time',f:pgTime},content:{t:'Content Plan',i:'img',f:pgContent},
+weekly:{t:'Weekly Comms',i:'news',f:pgWeekly,b:()=>wkUnread()},workspace:{t:'Workspace',i:'grid',f:pgWork},timeline:{t:'Timeline',i:'time',f:pgTime},content:{t:'Content Plan',i:'img',f:pgContent},
 meetings:{t:'Meetings',i:'meet',f:pgMeet},issues:{t:'Issues',i:'warn',f:pgIssues,b:()=>S.issues.filter(i=>i.status!=='Closed').length},drive:{t:'Drive',i:'fold',f:pgDrive},
 sosmed:{t:'Sosmed',i:'chart',f:pgSos,sec:'Report'},kol:{t:'KOL',i:'star',f:pgKol},budget:{t:'Budgeting',i:'wallet',f:pgBudget,b:()=>role==='admin'?S.req.filter(r=>r.status==='Pending').length:0},
 team:{t:'Tim',i:'team',f:pgTeam,sec:'Pengaturan'}};
@@ -487,7 +535,7 @@ team:{t:'Tim',i:'team',f:pgTeam,sec:'Pengaturan'}};
 function pgWork(){
 const head=`<div class="ph"><div><h1>Workspace</h1><p class="sub">${fdl(TISO)} · project, task, dan jadwal tim dalam satu tempat.</p></div>
 <div class="acts">${can('admin')?'<button class="btn" data-act="addProject">+ Project</button>':''}${can('edit')&&S.projects.length?'<button class="btn pri" data-act="addTask">+ Task</button>':''}</div></div>`;
-if(!S.projects.length)return head+`<section class="panel welcome"><h2>Selamat datang di DCR Comms</h2><p class="sub">Belum ada project. Mulai dari sini:</p><ol><li>${S.members.length?`<b>${S.members.length} anggota tim</b> sudah terdaftar.`:'Tambahkan anggota tim di menu <a class="lnk" href="#team">Tim</a>.'}</li><li>Buat project pertama${can('admin')?'':' (oleh Head of Marketing)'}.</li><li>Tambahkan task ke project, lalu isi Content Plan dan Report.</li></ol>${can('admin')?'<div><button class="btn pri" data-act="addProject">+ Buat project pertama</button></div>':''}</section>`;
+if(!S.projects.length)return head+`<section class="panel welcome"><h2>Selamat datang di DCR Comms</h2><p class="sub">Belum ada project. Mulai dari sini:</p><ol><li>${S.members.length?`<b>${S.members.length} anggota tim</b> sudah terdaftar.`:'Tambahkan anggota tim di menu <a class="lnk" href="#team">Tim</a>.'}</li><li>Buat project pertama${can('admin')?'':' (oleh Head of Operation)'}.</li><li>Tambahkan task ke project, lalu isi Content Plan dan Report.</li></ol>${can('admin')?'<div><button class="btn pri" data-act="addProject">+ Buat project pertama</button></div>':''}</section>`;
 const fm=U.fm,tasks=S.tasks.filter(t=>!fm||t.pic===fm);
 const projs=S.projects.filter(p=>!fm||p.owner===fm||S.tasks.some(t=>t.pid===p.id&&t.pic===fm));
 const act=projs.filter(p=>p.status!=='Done'),open=tasks.filter(t=>t.status!=='Done'),late=open.filter(t=>t.due<TISO);
@@ -647,6 +695,84 @@ ${best&&posted.length>1?`<div class="alert" style="border-color:var(--leaf);back
 ${K.sort((a,b)=>a.date.localeCompare(b.date)).map(k=>`<tr><td>${can('edit')?`<a href="#kol" class="lnk" data-act="editKol" data-id="${k.id}">${esc(k.n)}</a>`:`<b>${esc(k.n)}</b>`}<br><span class="note nw">${esc(k.h)} · ${kf(k.fol||0)} · ${tier(k.fol||0)}</span></td><td>${esc(k.pl)}</td><td>${esc(pname(k.pid))}</td><td class="nw">${fd(k.date)}</td><td class="num">${rp(k.fee)}</td><td class="num">${k.v?nf(k.v):'—'}</td><td class="num">${k.v?nf(k.l):'—'}</td><td class="num">${k.v?nf(k.c):'—'}</td><td class="num">${k.v?nf(k.s):'—'}</td><td class="num">${k.v?nf(k.sv):'—'}</td><td class="num">${k.v?pct(E(k),k.v):'—'}</td><td class="num">${k.v?'Rp '+Math.round(k.fee/k.v):'—'}</td><td>${st(k.status)}</td></tr>`).join('')||'<tr><td colspan="13" class="empty">Belum ada KOL di bulan ini.</td></tr>'}
 ${K.length?`<tr class="grp"><td>Total</td><td></td><td></td><td></td><td class="num">${rp(fee)}</td><td class="num">${nf(views)}</td><td class="num">${nf(sum('l'))}</td><td class="num">${nf(sum('c'))}</td><td class="num">${nf(sum('s'))}</td><td class="num">${nf(sum('sv'))}</td><td class="num">${pct(eng,views)}</td><td class="num">${views?'Rp '+Math.round(avgC):'—'}</td><td></td></tr>`:''}</tbody></table></div></section>`}
 
+
+/* ================= WEEKLY COMMS ================= */
+const monday=s=>{const d=pd(s);d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)};
+const isoWeek=s=>{const d=pd(s);d.setDate(d.getDate()+3-((d.getDay()+6)%7));const w1=new Date(d.getFullYear(),0,4);return 1+Math.round(((d-w1)/864e5-3+((w1.getDay()+6)%7))/7)};
+const weekLab=m=>`Minggu ke-${isoWeek(m)} · ${fd(m)} – ${fd(addD(m,6))} ${addD(m,6).slice(0,4)}`;
+const fdt=ts=>{const d=new Date(ts);return `${d.getDate()} ${BL[d.getMonth()]} ${pad(d.getHours())}.${pad(d.getMinutes())}`};
+const NKEY=()=>me()||'r:'+role;
+const lines=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean);
+const wkUnread=()=>{if(role==='admin')return 0;const w=S.weekly.filter(x=>x.status==='Published').sort((a,b)=>b.wk.localeCompare(a.wk)||(b.ts||0)-(a.ts||0))[0];return w&&!(S.wread[w.id]||{})[NKEY()]?1:0};
+function pgWeekly(){
+const list=S.weekly.filter(w=>w.status==='Published'||can('admin')).sort((a,b)=>b.wk.localeCompare(a.wk)||(b.ts||0)-(a.ts||0));
+const pub=list.filter(w=>w.status==='Published'),sel=byId('weekly',U.wSel)||pub[0]||list[0];
+const head=`<div class="ph"><div><h1>Weekly Comms</h1><p class="sub">Info mingguan dari Head of Operation untuk seluruh tim.</p></div><div class="acts">${can('admin')?'<button class="btn pri" data-act="addWeekly">+ Weekly Comms</button>':''}</div></div>`;
+if(!sel)return head+`<section class="panel"><div class="empty">Belum ada Weekly Comms.${can('admin')?' Klik <b>+ Weekly Comms</b> untuk menulis edisi pertama.':' Edisi pertama akan muncul di sini setelah dipublikasikan Head of Operation.'}</div></section>`;
+const m0=sel.wk,m6=addD(m0,6),inW=d=>d&&d>=m0&&d<=m6;
+const wt=S.tasks.filter(t=>inW(t.due)&&t.status!=='Done'),wf=S.feed.filter(f=>inW(f.date)&&f.status!=='Ide'),wm=S.meetings.filter(m=>inW(m.date)),wms=S.projects.filter(p=>inW(p.msd)&&p.status!=='Done'),io=S.issues.filter(i=>i.status!=='Closed');
+const rd=S.wread[sel.id]||{},key=NKEY(),act=MA().filter(m=>m.id!==sel.by);
+const readers=act.filter(m=>rd[m.id]),rv=rd['r:viewer'];
+const sec=(t,h)=>h?`<h3 class="wkh">${t}</h3>${h}`:'';
+return head+`<div class="g2"><article class="panel wk">
+<div class="pth"><p class="note" style="margin:0">${weekLab(sel.wk)}${sel.status==='Draft'?' · <span class="st risk">Draft, belum terlihat tim</span>':''}</p>${can('admin')?`<div class="acts"><button class="btn sm" data-act="editWeekly" data-id="${sel.id}">Edit</button>${sel.status==='Draft'?`<button class="btn sm pri" data-act="pubWeekly" data-id="${sel.id}">Publikasikan</button>`:''}</div>`:''}</div>
+<h2 class="wkt">${esc(sel.title)}</h2><p class="note">${sel.by?'Oleh '+esc(mm(sel.by).n)+' · ':''}${sel.ts?'dipublikasikan '+fdt(sel.ts):'belum dipublikasikan'}</p>
+${sec('Pengumuman',sel.ann?String(sel.ann).split(/\n\s*\n/).map(p=>`<p>${esc(p).replace(/\n/g,'<br>')}</p>`).join(''):'')}
+${sec('Fokus minggu ini',lines(sel.focus).length?`<ol class="wkl">${lines(sel.focus).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:'')}
+${sec('Jadwal penting',lines(sel.dates).length?`<ul class="wkd">${lines(sel.dates).map(x=>{const i=x.indexOf('·');return i>0?`<li><b>${esc(x.slice(0,i).trim())}</b><span>${esc(x.slice(i+1).trim())}</span></li>`:`<li><span>${esc(x)}</span></li>`}).join('')}</ul>`:'')}
+${sec('Catatan',sel.notes?`<p>${esc(sel.notes).replace(/\n/g,'<br>')}</p>`:'')}
+${sel.status==='Published'&&role!=='admin'?`<div class="wkread">${rd[key]?`<span class="st ok">✓ Sudah dibaca ${fdt(rd[key])}</span>`:`<button class="btn pri" data-act="readWeekly" data-id="${sel.id}">Tandai sudah dibaca</button>`}</div>`:''}
+</article>
+<div style="display:grid;gap:14px;align-content:start">
+<section class="panel"><div class="pth"><h2>Sekilas minggu itu</h2><p>Otomatis dari data</p></div>
+<div class="side-list"><div><span>Task deadline (belum selesai)</span><b>${wt.length}</b></div><div><span>Konten tayang</span><b>${wf.length}</b></div><div><span>Meeting</span><b>${wm.length}</b></div><div><span>Milestone</span><b>${wms.length}</b></div><div><span>Issue masih open (sekarang)</span><b>${io.length}</b></div></div>
+${wms.length?`<p class="note">Milestone: ${wms.map(p=>`${esc(p.ms)} (${fd(p.msd)})`).join(' · ')}</p>`:''}</section>
+${can('admin')&&sel.status==='Published'?`<section class="panel"><div class="pth"><h2>Sudah dibaca</h2><p>${readers.length} dari ${act.length} anggota</p></div>${act.map(m=>`<div class="nx">${av(m.id)}<div>${esc(m.n)}<small>${esc(m.r)}</small></div><span class="nw">${rd[m.id]?'<span class="st ok">'+fdt(rd[m.id])+'</span>':'<span class="st n">Belum</span>'}</span></div>`).join('')}<div class="nx"><span class="av" style="background:#6e6058">O</span><div>Akun Operation<small>Role Operation</small></div><span class="nw">${rv?'<span class="st ok">'+fdt(rv)+'</span>':'<span class="st n">Belum</span>'}</span></div></section>`:''}
+<section class="panel"><div class="pth"><h2>Arsip</h2></div>${list.map(w=>`<button class="mi${w.id===sel.id?' on':''}" data-act="wSel" data-id="${w.id}"><b>${esc(w.title)}</b><small>${weekLab(w.wk)}${w.status==='Draft'?' · Draft':''}</small></button>`).join('')}</section></div></div>`}
+function weeklyForm(id){const w=id?byId('weekly',id):null;
+form(w?'Edit Weekly Comms':'Weekly Comms baru',[{k:'wk',l:'Untuk minggu (pilih tanggal mana saja di minggu itu)',t:'date',v:w?.wk||monday(TISO),req:1,full:1},{k:'title',l:'Judul',v:w?.title,req:1,full:1,ph:'Contoh: Minggu persiapan launching'},{k:'ann',l:'Pengumuman',t:'area',v:w?.ann},{k:'focus',l:'Fokus minggu ini (satu per baris)',t:'area',v:w?.focus},{k:'dates',l:'Jadwal penting (satu per baris, format: Sen 1 Des · Acara)',t:'area',v:w?.dates},{k:'notes',l:'Catatan / apresiasi',t:'area',v:w?.notes},{k:'status',l:'Status',t:'select',o:[['Draft','Draft (hanya terlihat Head)'],['Published','Publikasikan ke tim']],v:w?.status||'Published',full:1}],
+v=>{v.wk=monday(v.wk);const x=id&&byId('weekly',id),was=x?.status;let rec=x;if(x)Object.assign(x,v);else{rec={id:nid('w'),by:me(),...v};S.weekly.push(rec)}
+if(v.status==='Published'&&was!=='Published'){rec.ts=Date.now();notify(`Weekly Comms baru: ${v.title}`,'weekly',{r:['admin','team','viewer']},'hi')}U.wSel=rec.id},
+'<p class="note">Setelah dipublikasikan, seluruh tim mendapat notifikasi dan suara.</p>',w?()=>{rm('weekly',id);delete S.wread[id];U.wSel=''}:null)}
+
+/* ================= NOTIFIKASI ================= */
+function notify(t,link,to,lvl='n'){const m=(to.m||[]).filter(x=>x&&x!==me()),r=to.r||[];if(!m.length&&!r.length)return;
+S.notif.push({id:nid('n'),ts:Date.now(),t,link,to:{r,m},lvl,fm:NKEY()});const cut=Date.now()-30*864e5;S.notif=S.notif.filter(n=>n.ts>=cut).slice(-300)}
+function projNote(p){notify(`Status project ${p.name}: ${p.status}`,'workspace',{r:['admin']});if(p.status==='Done')notify(`Project selesai: ${p.name}`,'workspace',{r:['viewer']})}
+function myEvents(){const k=NKEY(),mid=me();return S.notif.filter(n=>n.fm!==k&&(toArr(n.to.r).includes(role)||(mid&&toArr(n.to.m).includes(mid))))}
+function reminders(){const now=Date.now(),k=me(),out=[],at=(s,h=8)=>pd(s).getTime()+h*36e5;
+if(k){S.tasks.forEach(t=>{if(t.pic===k&&t.status!=='Done'&&t.due)out.push({id:'rt'+t.id+t.due,ts:at(addD(t.due,-1)),keep:2*864e5,t:`Deadline ${t.due===TISO?'hari ini':t.due<TISO?'terlewat':'besok'}: ${t.title}`,link:'workspace',lvl:'n'})});
+S.feed.forEach(f=>{if(f.pic===k&&f.status!=='Live'&&f.date)out.push({id:'rf'+f.id+f.date,ts:at(addD(f.date,-1)),keep:2*864e5,t:`Konten tayang ${f.date===TISO?'hari ini':f.date<TISO?'terlewat':'besok'}: ${f.title} (${f.status})`,link:'content',lvl:f.status==='Scheduled'?'n':'hi'})});
+S.meetings.forEach(m=>{if(m.who.includes(k)&&m.time&&m.date){const ts=pd(m.date).getTime()+((+m.time.slice(0,2))*60+(+m.time.slice(3,5))-30)*6e4;out.push({id:'rm'+m.id+m.date+m.time,ts,keep:3*36e5,t:`Meeting 30 menit lagi: ${m.t} (${m.time})`,link:'meetings',lvl:'hi'})}})}
+if(role==='admin')S.tasks.forEach(t=>{if(t.status!=='Done'&&t.due)out.push({id:'ro'+t.id+t.due,ts:at(addD(t.due,1),9),keep:7*864e5,t:`Task lewat deadline: ${t.title} (${mm(t.pic).n})`,link:'workspace',lvl:'hi'})});
+return out.filter(r=>r.ts<=now&&r.ts>now-r.keep)}
+const allN=()=>role?[...myEvents(),...reminders()].sort((a,b)=>b.ts-a.ts):[];
+const seenTs=()=>S.seen[NKEY()]||0;
+let prefs={snd:true,pop:true};try{prefs={...prefs,...JSON.parse(localStorage.getItem('dcr-comms-prefs')||'{}')}}catch(e){}
+const savePrefs=()=>{try{localStorage.setItem('dcr-comms-prefs',JSON.stringify(prefs))}catch(e){}};
+let actx=null;const unlockAudio=()=>{try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}};
+['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,unlockAudio,{once:true}));
+function beep(hi){if(!prefs.snd||!actx)return;try{(hi?[[880,0],[1175,.17]]:[[740,0]]).forEach(([f,t])=>{const o=actx.createOscillator(),g=actx.createGain(),st=actx.currentTime+t;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(.25,st+.02);g.gain.exponentialRampToValueAtTime(.001,st+.4);o.connect(g).connect(actx.destination);o.start(st);o.stop(st+.45)})}catch(e){}}
+function popup(n){if(!prefs.pop||!('Notification' in window)||Notification.permission!=='granted'||!document.hidden)return;try{const x=new Notification('DCR Comms',{body:n.t,tag:n.id});x.onclick=()=>{window.focus();location.hash=n.link;x.close()}}catch(e){}}
+let alerted=new Set(),alertInit=false,npOpen=false;
+function checkAlerts(){if(!role)return;const list=allN();
+if(!alertInit){list.forEach(n=>alerted.add(n.id));alertInit=true;updBell();return}
+const st=seenTs(),fresh=list.filter(n=>!alerted.has(n.id)&&n.ts>st);list.forEach(n=>alerted.add(n.id));
+if(fresh.length){beep(fresh.some(n=>n.lvl==='hi'));fresh.slice(0,3).forEach(popup);toast(fresh.length>1?`🔔 ${fresh.length} notifikasi baru`:'🔔 '+fresh[0].t);if(npOpen)renderNP()}
+updBell()}
+function updBell(){const n=role?allN().filter(x=>x.ts>seenTs()).length:0,b=$('#bellN');if(!b)return;b.hidden=!n;b.textContent=n>99?'99+':n;document.title=(n?`(${n}) `:'')+'DCR Comms'}
+const ago=ts=>{const m=Math.round((Date.now()-ts)/6e4);return m<1?'baru saja':m<60?m+' mnt lalu':m<1440?Math.floor(m/60)+' jam lalu':fdt(ts)};
+function renderNP(){const list=allN().slice(0,60),st=seenTs(),perm='Notification' in window?Notification.permission:'unsupported';
+$('#np').innerHTML=`<div class="pth"><h2>Notifikasi</h2><div class="acts"><button class="btn sm" data-act="readAll">Tandai dibaca</button><button class="btn sm" data-act="bell" aria-label="Tutup">✕</button></div></div>
+${perm==='default'||!actx||actx.state!=='running'?`<div class="banner"><span>Aktifkan suara${perm==='default'?' & pop-up':''} di perangkat ini.</span><button class="btn sm pri" data-act="enableN">Aktifkan notifikasi</button></div>`:''}
+<div class="chips" style="margin-bottom:10px"><label class="chip"><input type="checkbox" data-act="prefSnd"${prefs.snd?' checked':''}> Suara</label><label class="chip"><input type="checkbox" data-act="prefPop"${prefs.pop?' checked':''}${perm==='granted'?'':' disabled'}> Pop-up browser</label><button class="chip" data-act="testN">Tes suara</button></div>
+${perm==='denied'?'<p class="note">Pop-up diblokir browser. Izinkan lewat ikon gembok di address bar → Notifications.</p>':''}
+<div class="nl">${list.map(n=>`<button class="ni${n.ts>st?' u':''}" data-act="openN" data-link="${esc(n.link)}"><i class="dot" style="--c:${n.lvl==='hi'?'var(--acc)':'var(--blue)'}"></i><span>${esc(n.t)}<small>${ago(n.ts)}</small></span></button>`).join('')||'<div class="empty">Belum ada notifikasi.</div>'}</div>
+<p class="note">Notifikasi masuk selama DCR Comms terbuka di browser (boleh di tab lain).</p>`}
+const markSeen=()=>{if(!role)return;S.seen[NKEY()]=Date.now();sync();updBell()};
+const closeNP=()=>{if(!npOpen)return;npOpen=false;$('#np').hidden=true;markSeen()};
+setInterval(()=>{if(role){checkAlerts();if(npOpen)renderNP()}},60000);
+
 const budgetCats=()=>[...new Set([...Object.keys(S.budget.plan||{}),...S.exp.map(e=>e.cat),...S.req.map(r=>r.cat)])].filter(Boolean);
 function pgBudget(){
 const plan=S.budget.plan||{},cats=budgetCats(),P=c=>+plan[c]||0,tp=cats.reduce((s,c)=>s+P(c),0),used=S.exp.reduce((s,e)=>s+(e.amt||0),0);
@@ -663,7 +789,7 @@ ${!tp&&can('admin')?'<div class="alert"><span><b>Budget belum diatur.</b> Klik <
 ${hot&&hot[1]>.7?`<div class="alert"><span><b>${esc(hot[0])}</b> sudah terpakai ${Math.round(hot[2]*100)}% dari plan.${pc(hot[0])?` Jika request pending disetujui, jadi ${Math.round(hot[1]*100)}%.`:''}</span></div>`:''}
 <section class="panel"><div class="pth"><h2>Plan vs realisasi per kategori</h2><p>Arsir kuning = request pending</p></div>
 ${cats.map(c=>{const a=act(c),p=pc(c),pl=P(c),wa=pl?Math.min(100,a/pl*100):(a?100:0),wp=pl?Math.max(0,Math.min(100-wa,p/pl*100)):0;return `<div class="br"><b>${esc(c)}</b><div class="bar" style="--c:${pl&&a>pl?'var(--acc)':'var(--roast)'}"><i style="width:${wa}%"></i><i class="pend" style="width:${wp}%"></i></div><span class="num${pl&&a+p>pl?' late':''}">${rpS(a)} / ${pl?rpS(pl):'—'}<small>${pl?pct(a,pl):'plan belum diatur'}${p?` · +${rpS(p)} pending`:''}</small></span></div>`}).join('')}</section>
-<section class="panel mt"><div class="pth"><h2>${can('admin')?'Approval request dana':'Request dana'}</h2><p>${can('admin')?'Setujui atau tolak; yang disetujui masuk ke pengeluaran.':'Diajukan tim, disetujui Head of Marketing.'}</p></div><div class="scroll"><table class="stack"><thead><tr><th>Tanggal</th><th>Item</th><th>Kategori</th><th>Project</th><th>Diajukan</th><th class="num">Jumlah</th><th>Status</th><th></th></tr></thead><tbody>
+<section class="panel mt"><div class="pth"><h2>${can('admin')?'Approval request dana':'Request dana'}</h2><p>${can('admin')?'Setujui atau tolak; yang disetujui masuk ke pengeluaran.':'Diajukan tim, disetujui Head of Operation.'}</p></div><div class="scroll"><table class="stack"><thead><tr><th>Tanggal</th><th>Item</th><th>Kategori</th><th>Project</th><th>Diajukan</th><th class="num">Jumlah</th><th>Status</th><th></th></tr></thead><tbody>
 ${reqs.map(r=>`<tr><td class="nw">${fd(r.date)}</td><td><b>${esc(r.item)}</b>${r.note?`<br><span class="note">${esc(r.note)}</span>`:''}</td><td>${esc(r.cat)}</td><td>${esc(pname(r.pid))}</td><td>${who(r.by)}</td><td class="num">${rp(r.amt)}</td><td>${st(r.status)}</td><td class="nw">${can('admin')&&r.status==='Pending'?`<button class="btn sm ok" data-act="approve" data-id="${r.id}">Setujui</button> <button class="btn sm" data-act="reject" data-id="${r.id}">Tolak</button>`:''}</td></tr>`).join('')||'<tr><td colspan="8" class="empty">Belum ada request.</td></tr>'}</tbody></table></div></section>
 <section class="panel mt"><div class="pth"><h2>Detail pengeluaran</h2><p>${S.exp.length} transaksi · ${rp(used)}</p></div><div class="scroll"><table class="stack"><thead><tr><th>Tanggal</th><th>Item</th><th>Kategori</th><th>Project</th><th>Oleh</th><th class="num">Jumlah</th><th>Status</th></tr></thead><tbody>
 ${S.exp.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(e=>`<tr><td class="nw">${fd(e.date)}</td><td><b>${esc(e.item)}</b></td><td>${esc(e.cat)}</td><td>${esc(pname(e.pid))}</td><td>${who(e.by)}</td><td class="num">${rp(e.amt)}</td><td>${can('admin')&&e.status==='Approved'?`<button class="btn sm" data-act="paid" data-id="${e.id}">Tandai dibayar</button>`:st(e.status)}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">Belum ada pengeluaran.</td></tr>'}</tbody></table></div></section>`}
@@ -687,7 +813,7 @@ ${can('admin')&&pinsDef?'<div class="alert"><span><b>PIN masih PIN awal.</b> Gan
 <div class="kpis"><div class="kpi"><div class="l">Anggota aktif</div><div class="v">${act.length}</div><div class="s">${off.length} nonaktif</div></div>
 <div class="kpi"><div class="l">Beban task terbanyak</div><div class="v" style="font-size:24px">${busiest?esc(busiest.n)+' · '+load(busiest.id).t:'—'}</div><div class="s">task open</div></div>
 <div class="kpi"><div class="l">Serah terima</div><div class="v">${S.log.length}</div><div class="s">tercatat di riwayat</div></div></div>
-${can('admin')?'':'<p class="note">Hanya Head of Marketing yang bisa menambah, mengubah, atau menonaktifkan anggota.</p>'}
+${can('admin')?'':'<p class="note">Hanya Head of Operation yang bisa menambah, mengubah, atau menonaktifkan anggota.</p>'}
 <section class="panel"><div class="pth"><h2>Anggota</h2><p>Angka = pekerjaan yang masih terbuka</p></div><div class="scroll"><table class="stack"><thead><tr><th>Nama</th><th>Jabatan</th><th>Status</th><th class="num">Project</th><th class="num">Task</th><th class="num">Issue</th><th class="num">Konten</th><th></th></tr></thead><tbody>${act.map(row).join('')}${off.map(row).join('')||''}${S.members.length?'':'<tr><td colspan="8" class="empty">Belum ada anggota. Klik + Anggota untuk mulai.</td></tr>'}</tbody></table></div></section>
 <section class="panel mt"><div class="pth"><h2>Riwayat serah terima</h2><p>Pekerjaan yang sudah selesai tetap tercatat atas nama orang lama</p></div>
 ${S.log.length?`<div class="scroll"><table class="stack"><thead><tr><th>Tanggal</th><th>Dari</th><th>Ke</th><th>Yang dipindahkan</th><th>Alasan</th></tr></thead><tbody>${S.log.slice().sort((a,b)=>a.date.localeCompare(b.date)).reverse().map(l=>`<tr><td class="nw">${fd(l.date)}</td><td>${who(l.from)}</td><td>${who(l.to)}</td><td>${loadTxt(l.n||{})}</td><td>${esc(l.why)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Belum ada serah terima.</div>'}</section>
@@ -717,23 +843,23 @@ if(save(v)===false)return;closeM();render();sync();toast('Tersimpan')}}
 
 function taskForm(id,pid){const t=id?byId('tasks',id):null,po=projOpts(t?.pid);if(!po.length){toast('Buat project dulu');return}
 form(t?'Edit task':'Task baru',[{k:'pid',l:'Project',t:'select',o:po,v:t?.pid||pid,req:1,full:1},{k:'title',l:'Nama task',v:t?.title,req:1,full:1},{k:'type',l:'Tipe',t:'select',o:TTYPE,v:t?.type},{k:'pic',l:'PIC',t:'select',o:memOpts(t?.pic),v:t?.pic||me()},{k:'due',l:'Deadline',t:'date',v:t?.due||addD(TISO,7),req:1},{k:'status',l:'Status',t:'select',o:TST,v:t?.status}],
-v=>{const x=id&&byId('tasks',id);if(x)Object.assign(x,v);else S.tasks.push({id:nid('t'),...v})},'',t?()=>rm('tasks',id):null)}
+v=>{const x=id&&byId('tasks',id),old=x?.pic;if(x)Object.assign(x,v);else S.tasks.push({id:nid('t'),...v});if(v.pic&&v.pic!==old)notify(`Task untuk Anda: ${v.title} (${pname(v.pid)}, deadline ${fd(v.due)})`,'workspace',{m:[v.pic]})},'',t?()=>rm('tasks',id):null)}
 function projForm(id){const p=id?proj(id):null;
 form(p?'Edit project':'Project baru',[{k:'name',l:'Nama project',v:p?.name,req:1,full:1},{k:'cat',l:'Kategori',t:'select',o:Object.entries(CAT).map(([k,c])=>[k,c.n]),v:p?.cat},{k:'owner',l:'Owner',t:'select',o:memOpts(p?.owner),v:p?.owner||me()},{k:'start',l:'Mulai',t:'date',v:p?.start||TISO,req:1},{k:'end',l:'Selesai',t:'date',v:p?.end||addD(TISO,30),req:1},{k:'status',l:'Status',t:'select',o:PST,v:p?.status||'Planning'},{k:'ms',l:'Milestone utama',v:p?.ms,req:1},{k:'msd',l:'Tanggal milestone',t:'date',v:p?.msd||addD(TISO,14),req:1}],
-v=>{if(v.end<v.start){$('#ferr').textContent='Tanggal selesai harus setelah tanggal mulai.';return false}const x=id&&proj(id);if(x)Object.assign(x,v);else S.projects.push({id:nid('p'),...v})},p?'<p class="note">Menghapus project juga menghapus semua task di dalamnya.</p>':'',p?()=>{rm('projects',id);S.tasks=S.tasks.filter(t=>t.pid!==id)}:null)}
+v=>{if(v.end<v.start){$('#ferr').textContent='Tanggal selesai harus setelah tanggal mulai.';return false}const x=id&&proj(id),old=x?.status;if(x)Object.assign(x,v);else S.projects.push({id:nid('p'),...v});if(x&&old!==v.status)projNote(x)},p?'<p class="note">Menghapus project juga menghapus semua task di dalamnya.</p>':'',p?()=>{rm('projects',id);S.tasks=S.tasks.filter(t=>t.pid!==id)}:null)}
 function postForm(id){const p=id?byId('feed',id):null;
 if(!can('edit')){if(!p)return;modal(`<h2>${esc(p.title)}</h2><dl class="dl"><dt>Tanggal</dt><dd>${fdl(p.date)}</dd><dt>Format</dt><dd>${p.fmt}</dd><dt>Pilar</dt><dd>${(PIL[p.pil]||PIL.Product).n}</dd><dt>PIC</dt><dd>${who(p.pic)}</dd><dt>Status</dt><dd>${st(p.status)}</dd><dt>Caption</dt><dd>${esc(p.cap)||'—'}</dd></dl><div class="mact"><button class="btn pri" data-act="close">Tutup</button></div>`);return}
 form(p?'Edit konten':'Konten baru',[{k:'title',l:'Judul / ide',v:p?.title,req:1,full:1},{k:'date',l:'Tanggal tayang',t:'date',v:p?.date||addD(TISO,3),req:1},{k:'fmt',l:'Format',t:'select',o:['Reel','Carousel','Single'],v:p?.fmt},{k:'pil',l:'Pilar',t:'select',o:Object.entries(PIL).map(([k,x])=>[k,x.n]),v:p?.pil},{k:'status',l:'Status',t:'select',o:FST,v:p?.status||'Ide'},{k:'pic',l:'PIC',t:'select',o:memOpts(p?.pic),v:p?.pic||me()},{k:'cap',l:'Caption / brief',t:'area',v:p?.cap}],
-v=>{const x=id&&byId('feed',id);if(x)Object.assign(x,v);else S.feed.push({id:nid('f'),...v})},'',p?()=>rm('feed',id):null)}
+v=>{const x=id&&byId('feed',id),old=x?.pic;if(x)Object.assign(x,v);else S.feed.push({id:nid('f'),...v});if(v.pic&&v.pic!==old)notify(`Konten untuk Anda: ${v.title} (tayang ${fd(v.date)})`,'content',{m:[v.pic]})},'',p?()=>rm('feed',id):null)}
 function meetForm(id){const m=id?byId('meetings',id):null;
 form(m?'Edit meeting':'Meeting baru',[{k:'t',l:'Judul',v:m?.t,req:1,full:1},{k:'date',l:'Tanggal',t:'date',v:m?.date||addD(TISO,1),req:1},{k:'time',l:'Jam',t:'time',v:m?.time||'10:00',req:1},{k:'place',l:'Tempat / link',v:m?.place,full:1},{k:'pid',l:'Project terkait',t:'select',o:[['','Umum'],...projOpts(m?.pid)],v:m?.pid||''},{k:'who',l:'Peserta',t:'checks',o:memOpts().concat((m?.who||[]).filter(w=>!MA().some(a=>a.id===w)).map(w=>[w,mm(w).n+' (nonaktif)'])).map(([a,b])=>[a,b.split(' · ')[0]]),v:m?.who||[me()].filter(Boolean),req:1},{k:'agenda',l:'Agenda (satu per baris)',t:'area',v:(m?.agenda||[]).join('\n')}],
 v=>{v.agenda=v.agenda.split('\n').map(s=>s.trim()).filter(Boolean);const x=id&&byId('meetings',id);if(x)Object.assign(x,v);else{const nidm=nid('m');S.meetings.push({id:nidm,...v,notes:'',acts:[]});U.mSel=nidm}},'',m?()=>{rm('meetings',id);U.mSel=''}:null)}
 function issueForm(id){const i=id?byId('issues',id):null;
 form(i?'Edit issue':'Lapor issue',[{k:'t',l:'Masalahnya apa?',v:i?.t,req:1,full:1},{k:'area',l:'Area',t:'select',o:['Store','Customer','Ops','Event','Digital'],v:i?.area},{k:'pr',l:'Prioritas',t:'select',o:['High','Medium','Low'],v:i?.pr||'Medium'},{k:'pic',l:'PIC',t:'select',o:memOpts(i?.pic),v:i?.pic||me()},{k:'status',l:'Status',t:'select',o:['Open','In progress','Closed'],v:i?.status||'Open'},{k:'upd',l:'Update terakhir / catatan',t:'area',v:i?.upd}],
-v=>{const x=id&&byId('issues',id);if(x){Object.assign(x,v);if(v.status==='Closed'&&!x.closed)x.closed=TISO;if(v.status!=='Closed')delete x.closed}else S.issues.push({id:nid('i'),open:TISO,...v,...(v.status==='Closed'?{closed:TISO}:{})})},'',i?()=>rm('issues',id):null)}
+v=>{const x=id&&byId('issues',id),old=x?.pic;if(!x&&v.pr==='High')notify(`Issue High: ${v.t}`,'issues',{r:['admin','viewer']},'hi');if(v.pic&&v.pic!==old&&v.status!=='Closed')notify(`Issue ditugaskan ke Anda: ${v.t}`,'issues',{m:[v.pic]},v.pr==='High'?'hi':'n');if(x){Object.assign(x,v);if(v.status==='Closed'&&!x.closed)x.closed=TISO;if(v.status!=='Closed')delete x.closed}else S.issues.push({id:nid('i'),open:TISO,...v,...(v.status==='Closed'?{closed:TISO}:{})})},'',i?()=>rm('issues',id):null)}
 function kolForm(id){const k=id?byId('kol',id):null;
 form(k?'Edit KOL':'Tambah KOL',[{k:'n',l:'Nama',v:k?.n,req:1},{k:'h',l:'Handle',v:k?.h||'@'},{k:'pl',l:'Platform',t:'select',o:['Instagram','TikTok','Threads','YouTube'],v:k?.pl},{k:'fol',l:'Followers',t:'number',v:k?.fol,req:1},{k:'pid',l:'Project',t:'select',o:[['','—'],...projOpts(k?.pid)],v:k?.pid||''},{k:'date',l:'Tanggal tayang',t:'date',v:k?.date||addD(TISO,5),req:1},{k:'fee',l:'Fee (Rp)',t:'number',v:k?.fee,req:1},{k:'status',l:'Status',t:'select',o:['Scheduled','Posted'],v:k?.status},{k:'v',l:'Views',t:'number',v:k?.v},{k:'l',l:'Likes',t:'number',v:k?.l},{k:'c',l:'Komentar',t:'number',v:k?.c},{k:'s',l:'Share',t:'number',v:k?.s},{k:'sv',l:'Save',t:'number',v:k?.sv}],
-v=>{const x=id&&byId('kol',id);if(x)Object.assign(x,v);else S.kol.push({id:nid('k'),...v})},'<p class="note">Angka performa bisa diisi nanti setelah konten tayang.</p>',k?()=>rm('kol',id):null)}
+v=>{const x=id&&byId('kol',id);if(x)Object.assign(x,v);else{S.kol.push({id:nid('k'),...v});notify(`KOL baru: ${v.n} (${v.pl}) · ${rp(v.fee)}`,'kol',{r:['admin']})}},'<p class="note">Angka performa bisa diisi nanti setelah konten tayang.</p>',k?()=>rm('kol',id):null)}
 function topForm(id){const t=id?byId('top',id):null,pl=t?.plat||U.plat;
 form(`${t?'Edit':'Tambah'} konten teratas · ${PLAT[pl].n}`,[{k:'title',l:'Judul konten',v:t?.title,req:1,full:1},{k:'fmt',l:'Format',t:'select',o:['Reel','Carousel','Single','Video','Story','Teks'],v:t?.fmt},{k:'date',l:'Tanggal tayang',t:'date',v:t?.date||(U.sm===CUR?TISO:U.sm+'-01'),req:1},{k:'reach',l:'Reach',t:'number',v:t?.reach,req:1},{k:'eng',l:'Engagement',t:'number',v:t?.eng,req:1}],
 v=>{const x=id&&byId('top',id);if(x)Object.assign(x,v);else S.top.push({id:nid('o'),plat:pl,...v})},'',t?()=>rm('top',id):null)}
@@ -744,7 +870,16 @@ v=>{if(v.url&&!/^https?:\/\//i.test(v.url)){$('#ferr').textContent='Link harus d
 /* ================= AKSI ================= */
 const A={
 close:closeM,
-logout:()=>{role=null;meId='';try{sessionStorage.removeItem('dcr-comms')}catch(e){}showLogin()},
+addWeekly:()=>weeklyForm(null),editWeekly:d=>weeklyForm(d.id),wSel:d=>{U.wSel=d.id;render()},
+pubWeekly:d=>{const w=byId('weekly',d.id);if(!w||w.status==='Published')return;w.status='Published';w.ts=Date.now();notify(`Weekly Comms baru: ${w.title}`,'weekly',{r:['admin','team','viewer']},'hi');render();toast('Weekly Comms dipublikasikan')},
+readWeekly:d=>{S.wread[d.id]=S.wread[d.id]||{};S.wread[d.id][NKEY()]=Date.now();render();toast('Terima kasih, ditandai sudah dibaca')},
+bell:()=>{if(npOpen){closeNP();return}npOpen=true;renderNP();$('#np').hidden=false},
+readAll:()=>{markSeen();renderNP()},
+openN:d=>{closeNP();location.hash=d.link},
+enableN:()=>{unlockAudio();setTimeout(()=>beep(false),80);if('Notification' in window&&Notification.permission==='default'){try{Notification.requestPermission().then(()=>renderNP())}catch(e){}}setTimeout(renderNP,200)},
+testN:()=>{unlockAudio();setTimeout(()=>beep(true),80)},
+prefSnd:(d,el)=>{prefs.snd=el.checked;savePrefs()},prefPop:(d,el)=>{prefs.pop=el.checked;savePrefs()},
+logout:()=>{closeNP();role=null;meId='';alertInit=false;alerted=new Set();updBell();try{sessionStorage.removeItem('dcr-comms')}catch(e){}showLogin()},
 fm:d=>{U.fm=d.id||null;render()},tp:d=>{U.tp=d.id;render()},
 toggleTask:d=>{const t=byId('tasks',d.id);if(!t)return;t.status=t.status==='Done'?'To do':'Done';render();toast(t.status==='Done'?'Task selesai':'Task dibuka lagi')},
 addTask:()=>taskForm(null,U.tp!=='all'?U.tp:''),editTask:d=>taskForm(d.id),taskFor:d=>taskForm(null,d.id),
@@ -758,7 +893,7 @@ ctab:d=>{U.ctab=d.id;render()},
 editPost:d=>postForm(d.id),
 mSel:d=>{U.mSel=d.id;render()},addMeeting:()=>meetForm(null),editMeeting:d=>meetForm(d.id),
 saveNotes:d=>{const m=byId('meetings',d.id);if(m){m.notes=$('#notes').value;toast('Notulen disimpan')}},
-addAct:d=>form('Action item',[{k:'t',l:'Yang harus dikerjakan',req:1,full:1},{k:'pic',l:'PIC',t:'select',o:memOpts(),v:me()},{k:'due',l:'Deadline',t:'date',v:addD(TISO,3),req:1}],v=>{const m=byId('meetings',d.id);if(m)m.acts.push({...v,done:false})}),
+addAct:d=>form('Action item',[{k:'t',l:'Yang harus dikerjakan',req:1,full:1},{k:'pic',l:'PIC',t:'select',o:memOpts(),v:me()},{k:'due',l:'Deadline',t:'date',v:addD(TISO,3),req:1}],v=>{const m=byId('meetings',d.id);if(m){m.acts.push({...v,done:false});notify(`Action item untuk Anda: ${v.t} (${m.t}, deadline ${fd(v.due)})`,'meetings',{m:[v.pic]})}}),
 tAct:d=>{const m=byId('meetings',d.id),a=m&&m.acts[d.i];if(!a)return;a.done=!a.done;render()},
 actTask:d=>{const m=byId('meetings',d.id),a=m&&m.acts[d.i];if(!a||!proj(m.pid))return;S.tasks.push({id:nid('t'),pid:m.pid,title:a.t,type:'Ops',pic:a.pic,due:a.due,status:a.done?'Done':'To do'});a.task=true;render();toast('Ditambahkan ke '+pname(m.pid))},
 is:d=>{U.is=d.id;render()},ia:d=>{U.ia=d.id;render()},
@@ -774,13 +909,13 @@ kmNav:d=>{const n=mAdd(U.km,+d.id);if(n<=CUR&&n>=mAdd(CUR,-35)){U.km=n;render()}
 addKol:()=>kolForm(null),editKol:d=>kolForm(d.id),
 setBudget:()=>{const cats=budgetCats().length?budgetCats():DEF_CATS;form('Atur budget',[{k:'period',l:'Periode',v:S.budget.period,req:1,full:1},...cats.map((c,i)=>({k:'c'+i,l:c+' (Rp)',t:'number',v:S.budget.plan?.[c]??0})),{k:'nc',l:'Kategori baru (opsional)'},{k:'na',l:'Nominal kategori baru (Rp)',t:'number'}],
 v=>{const plan={};cats.forEach((c,i)=>plan[safeKey(c)]=v['c'+i]||0);if(v.nc)plan[safeKey(v.nc)]=v.na||0;S.budget={period:v.period,plan}},'<p class="note">Pengeluaran dan request yang sudah ada tetap tercatat.</p>')},
-addReq:()=>{const cats=budgetCats().length?budgetCats():DEF_CATS;form('Request dana',[{k:'item',l:'Untuk apa?',req:1,full:1},{k:'cat',l:'Kategori',t:'select',o:cats},{k:'pid',l:'Project',t:'select',o:[['','—'],...projOpts()]},{k:'amt',l:'Jumlah (Rp)',t:'number',req:1},{k:'note',l:'Catatan untuk approver',t:'area'}],v=>{S.req.push({id:nid('r'),date:TISO,by:me(),status:'Pending',...v})})},
-approve:d=>{const r=byId('req',d.id);if(!r||r.status!=='Pending')return;r.status='Approved';S.exp.push({id:nid('e'),date:TISO,item:r.item,cat:r.cat,pid:r.pid,by:r.by,amt:r.amt,status:'Approved',req:r.id});render();toast('Disetujui, masuk ke pengeluaran')},
-reject:d=>{const r=byId('req',d.id);if(!r)return;r.status='Rejected';render();toast('Request ditolak')},
+addReq:()=>{const cats=budgetCats().length?budgetCats():DEF_CATS;form('Request dana',[{k:'item',l:'Untuk apa?',req:1,full:1},{k:'cat',l:'Kategori',t:'select',o:cats},{k:'pid',l:'Project',t:'select',o:[['','—'],...projOpts()]},{k:'amt',l:'Jumlah (Rp)',t:'number',req:1},{k:'note',l:'Catatan untuk approver',t:'area'}],v=>{S.req.push({id:nid('r'),date:TISO,by:me(),status:'Pending',...v});notify(`Request dana baru: ${v.item} · ${rp(v.amt)}${me()?' · '+mm(me()).n:''}`,'budget',{r:['admin']},'hi')})},
+approve:d=>{const r=byId('req',d.id);if(!r||r.status!=='Pending')return;r.status='Approved';S.exp.push({id:nid('e'),date:TISO,item:r.item,cat:r.cat,pid:r.pid,by:r.by,amt:r.amt,status:'Approved',req:r.id});notify(`Request dana disetujui: ${r.item} · ${rp(r.amt)}`,'budget',{m:[r.by]});notify(`Pengeluaran baru disetujui: ${r.item} · ${rp(r.amt)}`,'budget',{r:['viewer']});render();toast('Disetujui, masuk ke pengeluaran')},
+reject:d=>{const r=byId('req',d.id);if(!r)return;r.status='Rejected';notify(`Request dana ditolak: ${r.item} · ${rp(r.amt)}`,'budget',{m:[r.by]});render();toast('Request ditolak')},
 paid:d=>{const e=byId('exp',d.id);if(!e)return;e.status='Paid';render();toast('Ditandai dibayar')},
 df:d=>{U.df=d.id;render()},addLink:()=>linkForm(null),editLink:d=>linkForm(d.id),
 setDrive:()=>form('Link Google Drive tim',[{k:'u',l:'Link folder utama',v:S.settings.driveUrl,ph:'https://drive.google.com/drive/folders/…',full:1}],v=>{if(v.u&&!/^https?:\/\//i.test(v.u)){$('#ferr').textContent='Link harus diawali https://';return false}S.settings.driveUrl=v.u}),
-setPins:()=>form('Ubah PIN',[{k:'admin',l:'PIN Head of Marketing',v:S.settings.pins.admin,req:1,im:'numeric'},{k:'team',l:'PIN Tim Marketing',v:S.settings.pins.team,req:1,im:'numeric'},{k:'viewer',l:'PIN Management',v:S.settings.pins.viewer,req:1,im:'numeric'}],
+setPins:()=>form('Ubah PIN',[{k:'admin',l:'PIN Head of Operation',v:S.settings.pins.admin,req:1,im:'numeric'},{k:'team',l:'PIN Brand Keeper & Marketing',v:S.settings.pins.team,req:1,im:'numeric'},{k:'viewer',l:'PIN Operation',v:S.settings.pins.viewer,req:1,im:'numeric'}],
 v=>{if(![v.admin,v.team,v.viewer].every(p=>/^\d{4,6}$/.test(p))){$('#ferr').textContent='PIN harus 4–6 angka.';return false}if(new Set([v.admin,v.team,v.viewer]).size<3){$('#ferr').textContent='Ketiga PIN harus berbeda.';return false}S.settings.pins={admin:v.admin,team:v.team,viewer:v.viewer}},'<p class="note">PIN baru berlaku untuk semua orang. Beri tahu tim setelah diganti.</p>'),
 addMember:()=>form('Anggota baru',[{k:'n',l:'Nama',req:1},{k:'r',l:'Jabatan',req:1}],v=>{newMember(v.n,v.r)}),
 editMember:d=>{const m=byId('members',d.id);if(!m)return;form('Edit anggota',[{k:'n',l:'Nama',v:m.n,req:1},{k:'r',l:'Jabatan',v:m.r,req:1},{k:'c',l:'Warna avatar',t:'select',o:PAL.map((c,i)=>[c,'Warna '+(i+1)+(c===m.c?' (sekarang)':'')]),v:m.c}],v=>{const x=byId('members',d.id);if(x)Object.assign(x,v)})},
@@ -788,19 +923,19 @@ offboard:d=>{const m=byId('members',d.id);if(!m)return;const n=load(m.id),others
 form(`Serah terima: ${esc(m.n)}`,[{k:'to',l:'Pekerjaan diserahkan ke',t:'select',o:[...others.map(x=>[x.id,`${x.n} · ${x.r}`]),['__new','Orang baru (pengganti)…']],full:1},{k:'nn',l:'Nama orang baru'},{k:'nr',l:'Jabatan orang baru',v:m.r},{k:'why',l:'Alasan',t:'select',o:['Resign','Diganti / rotasi','Cuti panjang','Lainnya']}],v=>{
 if(v.to==='__new'&&!v.nn){$('#ferr').textContent='Isi nama orang baru, atau pilih anggota yang sudah ada.';return false}
 const x=byId('members',d.id);if(!x)return;const to=v.to==='__new'?newMember(v.nn,v.nr||x.r):v.to;const moved=handover(x.id,to);x.on=false;x.off=TISO;
-S.log.push({id:nid('h'),date:TISO,from:x.id,to,n:moved,why:v.why});if(U.fm===x.id)U.fm=null;if(meId===x.id)meId='';
+S.log.push({id:nid('h'),date:TISO,from:x.id,to,n:moved,why:v.why});notify(`Anda menerima serah terima dari ${x.n}: ${loadTxt(moved)}`,'workspace',{m:[to]},'hi');if(U.fm===x.id)U.fm=null;if(meId===x.id)meId='';
 setTimeout(()=>toast(`${x.n} dinonaktifkan · ${loadTxt(moved)} pindah ke ${mm(to).n}`),2300)},
 `<p>Yang akan dipindahkan: <b>${loadTxt(n)}</b>.</p><p class="note">Pekerjaan yang sudah selesai, konten yang sudah live, dan riwayat meeting tetap atas nama ${esc(m.n)}. ${esc(m.n)} tidak lagi muncul di pilihan PIC.</p>`)},
 reactivate:d=>{const m=byId('members',d.id);if(!m)return;m.on=true;delete m.off;render();toast(m.n+' aktif kembali')}};
 const C={
 taskStatus:(d,v)=>{const t=byId('tasks',d.id);if(t){t.status=v;render()}},
-projStatus:(d,v)=>{const p=proj(d.id);if(p){p.status=v;closeM();render();toast('Status project: '+v)}},
+projStatus:(d,v)=>{const p=proj(d.id);if(p){p.status=v;projNote(p);closeM();render();toast('Status project: '+v)}},
 issueStatus:(d,v)=>{const i=byId('issues',d.id);if(!i)return;i.status=v;if(v==='Closed')i.closed=TISO;else delete i.closed;render()}};
 
-document.addEventListener('click',e=>{if(e.target===ov){closeM();return}const el=e.target.closest('[data-act]');if(!el||!A[el.dataset.act])return;if(el.tagName==='A')e.preventDefault();if(!role&&el.dataset.act!=='close')return;A[el.dataset.act](el.dataset,el);sync()});
+document.addEventListener('click',e=>{if(npOpen&&!e.target.closest('#np,#bell'))closeNP();if(e.target===ov){closeM();return}const el=e.target.closest('[data-act]');if(!el||!A[el.dataset.act])return;if(el.tagName==='A')e.preventDefault();if(!role&&el.dataset.act!=='close')return;A[el.dataset.act](el.dataset,el);sync()});
 document.addEventListener('change',e=>{const el=e.target.closest('[data-chg]');if(el&&C[el.dataset.chg]){C[el.dataset.chg](el.dataset,el.value);sync()}});
 document.addEventListener('input',e=>{if(e.target.id==='dq'){U.dq=e.target.value;$('#dfiles').innerHTML=filesRows()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)closeM()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!ov.hidden)closeM();else closeNP()}});
 
 /* ================= SHELL ================= */
 let last='',pending=false;
@@ -816,7 +951,7 @@ $('#main').innerHTML=(LIVE?'':'<div class="banner"><b>Mode demo.</b> Data contoh
 scrollTo(0,k!==last?0:sy);last=k;
 const m=me()?mm(me()):null;
 $('#uav').innerHTML=m?av(m.id):`<span class="av" style="background:#6e6058">${ROLES[role].n[0]}</span>`;
-$('#uinfo').innerHTML=`${m?esc(m.n):(role==='viewer'?'Management':'Tanpa nama')}<br><span>${ROLES[role].n}</span>`;setConn()}
+$('#uinfo').innerHTML=`${m?esc(m.n):(role==='viewer'?'Operation':'Tanpa nama')}<br><span>${ROLES[role].n}</span>`;setConn();checkAlerts()}
 document.addEventListener('focusout',()=>{if(pending)setTimeout(()=>{if(pending)render()},0)});
 let pick='admin';
 function loginParts(){
@@ -825,19 +960,19 @@ const ms=MA(),sel=$('#meSel'),cur=sel.value;
 sel.innerHTML=ms.map(m=>`<option value="${m.id}">${esc(m.n)} · ${esc(m.r)}</option>`).join('');if(cur)sel.value=cur;
 $('#mewrap').hidden=pick==='viewer'||!ms.length;
 const def=['admin','team','viewer'].some(k=>S.settings.pins[k]===DEF_PINS[k]);
-$('#lhint').textContent=!ready?'Menghubungkan ke database…':!LIVE?'Mode demo dengan data contoh. PIN demo: Head 1111 · Tim 2222 · Management 3333.':def?'PIN awal: Head 1111 · Tim 2222 · Management 3333. Head of Marketing sebaiknya segera menggantinya di menu Tim.':'';
+$('#lhint').textContent=!ready?'Menghubungkan ke database…':!LIVE?'Mode demo dengan data contoh. PIN demo: Head of Operation 1111 · Brand Keeper & Marketing 2222 · Operation 3333.':def?'PIN awal: Head of Operation 1111 · Brand Keeper & Marketing 2222 · Operation 3333. Head of Operation sebaiknya segera menggantinya di menu Tim.':'';
 const b=$('#pinBtn');b.disabled=!ready;b.textContent=ready?'Masuk':'Memuat…'}
 function showLogin(){$('#login').hidden=false;$('#pinIn').value='';$('#lerr').textContent='';loginParts();$('#pinIn').focus()}
 $('#roles').addEventListener('change',e=>{pick=e.target.value;loginParts()});
 $('#lform').addEventListener('submit',e=>{e.preventDefault();if(!ready)return;
 if($('#pinIn').value!==S.settings.pins[pick]){$('#lerr').textContent='PIN salah untuk peran ini.';return}
-role=pick;meId=pick!=='viewer'?($('#meSel').value||''):'';
+role=pick;meId=pick!=='viewer'?($('#meSel').value||''):'';alertInit=false;alerted=new Set();
 try{sessionStorage.setItem('dcr-comms',JSON.stringify({role,meId}))}catch(err){}
 $('#login').hidden=true;render();toast('Masuk sebagai '+(me()?mm(me()).n+' · ':'')+ROLES[role].n)});
 addEventListener('hashchange',render);
 function loaded(){const first=!LIVE||!ready;ready=true;
 if(first){try{const s=JSON.parse(sessionStorage.getItem('dcr-comms')||'null');if(s&&ROLES[s.role]){role=s.role;meId=s.meId||''}}catch(e){}}
-if(role){$('#login').hidden=true;render()}else{if($('#login').hidden)showLogin();else loginParts()}}
+if(role){$('#login').hidden=true;render();checkAlerts()}else{if($('#login').hidden)showLogin();else loginParts()}}
 
 if(LIVE){
 showLogin();
