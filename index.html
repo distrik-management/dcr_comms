@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DCR Comms</title>
+<link rel="icon" id="fav">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -29,6 +30,11 @@ button,select,input,textarea{font:inherit;color:inherit}
 .app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100%}
 .side{background:var(--side);color:var(--side-ink);padding:22px 14px;position:sticky;top:0;height:100svh;overflow:auto;display:flex;flex-direction:column;gap:2px}
 .brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px}
+.blogo-btn{border:0;background:none;padding:0;border-radius:50%;flex:none;cursor:default;line-height:0}
+.blogo-btn.can{cursor:pointer}
+.blogo-btn.can:hover{box-shadow:0 0 0 3px #ffffff33}
+.blogo{width:38px;height:38px;border-radius:50%;display:block;object-fit:cover;background:#f28c00}
+.llogo{width:76px;height:76px;border-radius:50%;display:block;object-fit:cover;margin-bottom:18px;background:#f28c00}
 .brand b{font-family:var(--disp);font-weight:800;font-stretch:80%;font-size:28px;line-height:1;letter-spacing:-.01em}
 .brand small{display:block;color:var(--side-mute);font-size:13px}
 .nav{display:flex;flex-direction:column;gap:2px}
@@ -296,6 +302,7 @@ table{font-size:13px}th,td{padding:6px 4px}
 <body>
 <div class="login" id="login">
   <form class="lc" id="lform">
+    <img id="loginLogo" class="llogo" alt="Logo Distrik Coffee Roaster">
     <div class="big">DCR<br>Comms</div>
     <p>Distrik Coffee Roaster · masuk sesuai peran Anda.</p>
     <div id="roles"></div>
@@ -307,7 +314,7 @@ table{font-size:13px}th,td{padding:6px 4px}
 </div>
 <div class="app">
   <aside class="side">
-    <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><ellipse cx="15" cy="15" rx="10" ry="13" fill="#b3261e" transform="rotate(30 15 15)"/><path d="M9 6c6 4 6 14 12 18" stroke="#22150f" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg><div><b>DCR</b><small>Comms</small></div><button type="button" class="bell" id="bell" data-act="bell" aria-label="Notifikasi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><em id="bellN" hidden></em></button></div>
+    <div class="brand"><button type="button" class="blogo-btn" id="blogoBtn" data-act="logoClick" aria-label="Logo"><img id="brandLogo" class="blogo" alt="Logo Distrik Coffee Roaster"></button><div><b>DCR</b><small>Comms</small></div><button type="button" class="bell" id="bell" data-act="bell" aria-label="Notifikasi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><em id="bellN" hidden></em></button></div>
     <nav class="nav" id="nav"></nav>
     <div class="conn" id="conn"></div>
     <div class="ufoot"><span id="uav"></span><div class="uinfo" id="uinfo"></div><button type="button" data-act="logout">Ganti role</button></div>
@@ -824,6 +831,7 @@ ${can('admin')?'':'<p class="note">Hanya Head of Operation yang bisa menambah, m
 ${S.log.length?`<div class="scroll"><table class="stack"><thead><tr><th>Tanggal</th><th>Dari</th><th>Ke</th><th>Yang dipindahkan</th><th>Alasan</th></tr></thead><tbody>${S.log.slice().sort((a,b)=>a.date.localeCompare(b.date)).reverse().map(l=>`<tr><td class="nw">${fd(l.date)}</td><td>${who(l.from)}</td><td>${who(l.to)}</td><td>${loadTxt(l.n||{})}</td><td>${esc(l.why)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Belum ada serah terima.</div>'}</section>
 ${can('admin')?`<section class="panel mt"><div class="pth"><h2>Pengaturan</h2></div>
 <div class="setrow"><b>PIN login</b><span>${pinsDef?'<span class="late">Masih PIN awal, segera ganti</span>':'Sudah diganti'}</span><button class="btn sm" data-act="setPins">Ubah PIN</button></div>
+<div class="setrow"><b>Logo aplikasi</b><span><img src="${esc(S.settings.appLogo||LOGO)}" alt="" style="width:32px;height:32px;border-radius:50%;vertical-align:middle;margin-right:8px">${S.settings.appLogo?'Logo kustom':'Logo bawaan (sama dengan IG)'}</span><button class="btn sm" data-act="editLogo">Ganti logo</button></div>
 <div class="setrow"><b>Profil Instagram</b><span>@${esc(S.settings.igHandle||'')} · ${esc(S.settings.igName||'')} · ${S.settings.igFol?nf(S.settings.igFol)+' followers':'followers belum diisi'}</span><button class="btn sm" data-act="setIg">Atur</button></div>
 <div class="setrow"><b>Google Drive tim</b><span style="overflow-wrap:anywhere">${S.settings.driveUrl?esc(S.settings.driveUrl):'<span class="note">Belum diatur</span>'}</span><button class="btn sm" data-act="setDrive">Atur link</button></div>
 <div class="setrow"><b>Database</b><span>${LIVE?`Firebase · ${FB_CONFIG.projectId} · <code>${FB_PATH}</code> · ${online?'tersambung':'offline'}`:'Mode demo: tidak tersambung, data tidak disimpan'}</span><span></span></div></section>`:''}`}
@@ -874,6 +882,9 @@ form(l?'Edit link':'Tambah link',[{k:'name',l:'Nama',v:l?.name,req:1,full:1},{k:
 v=>{if(v.url&&!/^https?:\/\//i.test(v.url)){$('#ferr').textContent='Link harus diawali https://';return false}const x=id&&byId('links',id);if(x)Object.assign(x,v);else S.links.push({id:nid('l'),by:me(),date:TISO,...v})},'',l?()=>rm('links',id):null)}
 
 /* ================= AKSI ================= */
+const pickImage=(file,done,err)=>{if(!file)return;if(!file.type.startsWith('image/')){err('Pilih file gambar (JPG/PNG).');return}
+const rd=new FileReader();rd.onload=()=>{const img=new Image();img.onload=()=>{const z=Math.min(img.width,img.height),cv=document.createElement('canvas');cv.width=cv.height=200;cv.getContext('2d').drawImage(img,(img.width-z)/2,(img.height-z)/2,z,z,0,0,200,200);let u=cv.toDataURL('image/webp',.85);if(!u.startsWith('data:image/webp'))u=cv.toDataURL('image/jpeg',.85);done(u)};img.onerror=()=>err('Gambar tidak bisa dibaca. Coba file lain.');img.src=rd.result};rd.readAsDataURL(file)};
+
 const A={
 close:closeM,
 addWeekly:()=>weeklyForm(null),editWeekly:d=>weeklyForm(d.id),wSel:d=>{U.wSel=d.id;render()},
@@ -921,6 +932,16 @@ reject:d=>{const r=byId('req',d.id);if(!r)return;r.status='Rejected';notify(`Req
 paid:d=>{const e=byId('exp',d.id);if(!e)return;e.status='Paid';render();toast('Ditandai dibayar')},
 df:d=>{U.df=d.id;render()},addLink:()=>linkForm(null),editLink:d=>linkForm(d.id),
 setIg:()=>A.editIg(),
+logoClick:()=>{if(role==='admin')A.editLogo()},
+editLogo:()=>{if(role!=='admin')return;let photo=S.settings.appLogo||'';
+modal(`<form id="lgf" novalidate><h2>Logo aplikasi</h2><p class="note" style="margin-top:-6px">Tampil di sidebar, halaman login, dan ikon tab browser untuk seluruh tim.</p>
+<div class="igp"><img id="lgPrev" class="llogo" style="margin:0" src="${esc(photo||LOGO)}" alt="Pratinjau logo"><div class="acts"><label class="btn sm" for="lgFile" style="display:inline-flex;align-items:center">Ganti logo</label><input id="lgFile" type="file" accept="image/*" hidden>${S.settings.igPhoto?'<button type="button" class="btn sm" id="lgIg">Samakan dengan foto IG</button>':''}<button type="button" class="btn sm" id="lgReset">Pakai logo bawaan</button></div></div>
+<p class="note">Gunakan gambar persegi dengan latar penuh. Gambar otomatis dipotong persegi dan ditampilkan bulat.</p>
+<div class="err" id="ferr"></div><div class="mact"><button type="button" class="btn" data-act="close">Batal</button><button class="btn pri" type="submit">Simpan</button></div></form>`);
+const set=u=>{photo=u;$('#lgPrev').src=u||LOGO;$('#ferr').textContent=''};
+$('#lgReset').onclick=()=>set('');if($('#lgIg'))$('#lgIg').onclick=()=>set(S.settings.igPhoto);
+$('#lgFile').onchange=e=>pickImage(e.target.files[0],set,m=>{$('#ferr').textContent=m});
+$('#lgf').onsubmit=e=>{e.preventDefault();S.settings.appLogo=photo;closeM();render();sync();toast('Logo diperbarui')}},
 editIg:()=>{let photo=S.settings.igPhoto||'';
 modal(`<form id="igf" novalidate><h2>Profil Instagram</h2>
 <div class="igp"><span class="pa"><img id="igPrev" src="${esc(photo||LOGO)}" alt="Pratinjau foto profil"></span><div class="acts"><label class="btn sm" for="igFile" style="display:inline-flex;align-items:center">Ganti foto</label><input id="igFile" type="file" accept="image/*" hidden><button type="button" class="btn sm" id="igReset">Pakai logo bawaan</button></div></div>
@@ -971,10 +992,11 @@ $('#main').innerHTML=(LIVE?'':'<div class="banner"><b>Mode demo.</b> Data contoh
 scrollTo(0,k!==last?0:sy);last=k;
 const m=me()?mm(me()):null;
 $('#uav').innerHTML=m?av(m.id):`<span class="av" style="background:#6e6058">${ROLES[role].n[0]}</span>`;
-$('#uinfo').innerHTML=`${m?esc(m.n):(role==='viewer'?'Operation':'Tanpa nama')}<br><span>${ROLES[role].n}</span>`;setConn();checkAlerts()}
+$('#uinfo').innerHTML=`${m?esc(m.n):(role==='viewer'?'Operation':'Tanpa nama')}<br><span>${ROLES[role].n}</span>`;setConn();applyLogo();checkAlerts()}
+function applyLogo(){const u=S.settings.appLogo||LOGO;['#brandLogo','#loginLogo'].forEach(q=>{const e=$(q);if(e&&e.getAttribute('src')!==u)e.src=u});const f=$('#fav');if(f&&f.getAttribute('href')!==u)f.href=u;const b=$('#blogoBtn');if(b){b.classList.toggle('can',role==='admin');b.title=role==='admin'?'Ganti logo':''}}
 document.addEventListener('focusout',()=>{if(pending)setTimeout(()=>{if(pending)render()},0)});
 let pick='admin';
-function loginParts(){
+function loginParts(){applyLogo();
 $('#roles').innerHTML=Object.entries(ROLES).map(([k,r])=>`<label class="rb${pick===k?' on':''}"><input type="radio" name="role" value="${k}"${pick===k?' checked':''}><b>${r.n}</b><small>${r.d}</small></label>`).join('');
 const ms=MA(),sel=$('#meSel'),cur=sel.value;
 sel.innerHTML=ms.map(m=>`<option value="${m.id}">${esc(m.n)} · ${esc(m.r)}</option>`).join('');if(cur)sel.value=cur;
